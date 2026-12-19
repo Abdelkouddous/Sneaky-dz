@@ -1,0 +1,14 @@
+# Local production-like run: docker compose up --build  →  http://localhost:8080
+services:
+  web:
+    build: .
+    image: sneaky-dz:local
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      PORT: ${PORT:-8080}
+      NODE_ENV: production
+    ports:
+      - "${HOST_PORT:-8080}:${PORT:-8080}"
+    restart: unless-stopped
