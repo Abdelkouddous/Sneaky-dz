@@ -1,8 +1,7 @@
-import { generateUUID } from '../utils/helpers.js';
-
+// Fixed IDs so product links, refreshes and saved wishlists keep working across page loads.
 export const products = [
   {
-    id: generateUUID(),
+    id: "8f2c1a4e-3b6d-4e1a-9c2f-1a0b0c0d0e01",
     name: "Air Max Pulse Roam",
     brand: "Nike",
     price: 1550000, // 15,500 DA
@@ -20,7 +19,7 @@ export const products = [
     description: "The Air Max Pulse Roam takes inspiration from the London music scene, bringing an underground touch to the iconic Air Max line. Its textile-wrapped midsole and vacuum-sealed accents keep it looking fresh and clean."
   },
   {
-    id: generateUUID(),
+    id: "8f2c1a4e-3b6d-4e1a-9c2f-1a0b0c0d0e02",
     name: "Dunk Low Retro",
     brand: "Nike",
     price: 2150000, // 21,500 DA
@@ -38,7 +37,7 @@ export const products = [
     description: "Created for the hardwood but taken to the streets, the Nike Dunk Low Retro returns with crisp overlays and original team colors. This basketball icon channels '80s vibes with premium leather."
   },
   {
-    id: generateUUID(),
+    id: "8f2c1a4e-3b6d-4e1a-9c2f-1a0b0c0d0e03",
     name: "Yeezy Boost 350 V2",
     brand: "Adidas",
     price: 3200000, // 32,000 DA
@@ -56,7 +55,7 @@ export const products = [
     description: "The Yeezy Boost 350 V2 features an upper composed of re-engineered Primeknit. The post-dyed monofilament side stripe is woven into the upper. The midsole utilizes adidas' innovative BOOST™ technology."
   },
   {
-    id: generateUUID(),
+    id: "8f2c1a4e-3b6d-4e1a-9c2f-1a0b0c0d0e04",
     name: "Air Jordan 1 High OG",
     brand: "Jordan",
     price: 2800000, // 28,000 DA
@@ -74,7 +73,7 @@ export const products = [
     description: "Familiar but always fresh, the iconic Air Jordan 1 is remastered for today's sneakerhead culture. This Retro High OG version goes all in with premium leather, comfortable cushioning and classic design details."
   },
   {
-    id: generateUUID(),
+    id: "8f2c1a4e-3b6d-4e1a-9c2f-1a0b0c0d0e05",
     name: "New Balance 990v6",
     brand: "New Balance",
     price: 2450000, // 24,500 DA
@@ -92,7 +91,7 @@ export const products = [
     description: "The 990's original designers were tasked with creating the single best running shoe on the market. The MADE in USA 990v6 embraces this original mandate, with a series of performance-inspired updates."
   },
   {
-    id: generateUUID(),
+    id: "8f2c1a4e-3b6d-4e1a-9c2f-1a0b0c0d0e06",
     name: "Gel-Kayano 14",
     brand: "Asics",
     price: 1850000, // 18,500 DA
