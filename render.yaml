@@ -1,0 +1,17 @@
+# Render Blueprint — connect the repo in Render ("New > Blueprint") and it reads this file.
+services:
+  - type: web
+    name: sneaky-dz
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: free            # free instances sleep after ~15 min idle; first request then takes ~30-60 s
+    branch: main          # change if you deploy from another branch
+    autoDeploy: true
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # PORT is injected by Render (default 10000); server.js binds to it on 0.0.0.0.
+      - key: CORS_ORIGIN
+        value: "*"
