@@ -13,6 +13,10 @@ import { ContactPage } from './pages/ContactPage.js';
 import { ErrorPage } from './pages/ErrorPage.js';
 import { store } from './core/store.js';
 
+// The router calls `new route.view()`, so error routes need real classes, not arrow functions.
+class NotFoundPage extends ErrorPage { constructor() { super(404); } }
+class ServerErrorPage extends ErrorPage { constructor() { super(500); } }
+
 const routes = [
   { path: '/', view: HomePage },
   { path: '/shop', view: ShopPage },
@@ -21,8 +25,8 @@ const routes = [
   { path: '/checkout', view: CheckoutPage },
   { path: '/dashboard', view: DashboardPage },
   { path: '/contact', view: ContactPage },
-  { path: '/404', view: () => new ErrorPage(404) },
-  { path: '/500', view: () => new ErrorPage(500) }
+  { path: '/404', view: NotFoundPage },
+  { path: '/500', view: ServerErrorPage }
 ];
 
 document.addEventListener('DOMContentLoaded', async () => {
