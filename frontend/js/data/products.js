@@ -1,8 +1,6 @@
-import { generateUUID } from '../utils/helpers.js';
-
 export const products = [
   {
-    id: generateUUID(),
+    id: 1,
     name: "Air Max Pulse Roam",
     brand: "Nike",
     price: 1550000, // 15,500 DA
@@ -20,7 +18,7 @@ export const products = [
     description: "The Air Max Pulse Roam takes inspiration from the London music scene, bringing an underground touch to the iconic Air Max line. Its textile-wrapped midsole and vacuum-sealed accents keep it looking fresh and clean."
   },
   {
-    id: generateUUID(),
+    id: 2,
     name: "Dunk Low Retro",
     brand: "Nike",
     price: 2150000, // 21,500 DA
@@ -38,7 +36,7 @@ export const products = [
     description: "Created for the hardwood but taken to the streets, the Nike Dunk Low Retro returns with crisp overlays and original team colors. This basketball icon channels '80s vibes with premium leather."
   },
   {
-    id: generateUUID(),
+    id: 3,
     name: "Yeezy Boost 350 V2",
     brand: "Adidas",
     price: 3200000, // 32,000 DA
@@ -56,7 +54,7 @@ export const products = [
     description: "The Yeezy Boost 350 V2 features an upper composed of re-engineered Primeknit. The post-dyed monofilament side stripe is woven into the upper. The midsole utilizes adidas' innovative BOOST™ technology."
   },
   {
-    id: generateUUID(),
+    id: 4,
     name: "Air Jordan 1 High OG",
     brand: "Jordan",
     price: 2800000, // 28,000 DA
@@ -74,7 +72,7 @@ export const products = [
     description: "Familiar but always fresh, the iconic Air Jordan 1 is remastered for today's sneakerhead culture. This Retro High OG version goes all in with premium leather, comfortable cushioning and classic design details."
   },
   {
-    id: generateUUID(),
+    id: 5,
     name: "New Balance 990v6",
     brand: "New Balance",
     price: 2450000, // 24,500 DA
@@ -92,7 +90,7 @@ export const products = [
     description: "The 990's original designers were tasked with creating the single best running shoe on the market. The MADE in USA 990v6 embraces this original mandate, with a series of performance-inspired updates."
   },
   {
-    id: generateUUID(),
+    id: 6,
     name: "Gel-Kayano 14",
     brand: "Asics",
     price: 1850000, // 18,500 DA
@@ -111,7 +109,46 @@ export const products = [
   }
 ];
 
-export const getProducts = () => Promise.resolve([...products]);
-export const getProductById = (id) => Promise.resolve(products.find(p => p.id === id));
-export const getFeaturedProducts = () => Promise.resolve(products.slice(0, 4));
-export const getSaleProducts = () => Promise.resolve(products.filter(p => p.isSale));
+export const getProducts = async () => {
+  try {
+    const response = await fetch('/api/v1/products', {
+      headers: { 'Accept': 'application/json' }
+    });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const payload = await response.json();
+    const items = Array.isArray(payload) ? payload : payload.data;
+    if (Array.isArray(items) && items.length > 0) {
+      return items;
+    }
+  } catch (err) {
+    console.warn('Falling back to local products:', err.message);
+  }
+  return [...products];
+};
+
+export const getProductById = async (id) => {
+  try {
+    const response = await fetch(`/api/v1/products/${encodeURIComponent(id)}`, {
+      headers: { 'Accept': 'application/json' }
+    });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const payload = await response.json();
+    const item = payload && typeof payload === 'object' && 'data' in payload ? payload.data : payload;
+    if (item && item.id !== undefined) {
+      return item;
+    }
+  } catch (err) {
+    console.warn(`Falling back to local product ${id}:`, err.message);
+  }
+  return products.find(p => String(p.id) === String(id));
+};
+
+export const getFeaturedProducts = async () => {
+  const all = await getProducts();
+  return all.slice(0, 4);
+};
+
+export const getSaleProducts = async () => {
+  const all = await getProducts();
+  return all.filter(p => p.isSale || p.is_sale);
+};

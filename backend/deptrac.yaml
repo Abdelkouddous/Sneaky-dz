@@ -1,0 +1,26 @@
+deptrac:
+  paths:
+    - ./app/Modules
+  layers:
+    - name: OrderContracts
+      collectors:
+        - type: directory
+          value: app/Modules/Order/(Services/Contracts|Repositories/Contracts|DTOs)/.*
+    - name: OrderModule
+      collectors:
+        - type: directory
+          value: app/Modules/Order/.*
+    - name: IdentityModule
+      collectors:
+        - type: directory
+          value: app/Modules/Identity/.*
+    - name: ProductModule
+      collectors:
+        - type: directory
+          value: app/Modules/Product/.*
+  ruleset:
+    OrderModule:
+      - OrderContracts
+    IdentityModule:
+      - OrderContracts
+    ProductModule: []
