@@ -9,11 +9,30 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/main.css">
+  <style>
+    /* Boot splash: visible until the router renders the first view (covers slow networks and server cold starts). */
+    .boot-splash{min-height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;font-family:system-ui,sans-serif;color:#9a9a9a}
+    .boot-splash__logo{font-size:28px;font-weight:800;letter-spacing:.02em;color:#f5f5f5}
+    .boot-splash__spinner{width:36px;height:36px;border:3px solid rgba(163,230,53,.25);border-top-color:#a3e635;border-radius:50%;animation:boot-spin .8s linear infinite}
+    .boot-splash__hint{font-size:13px;opacity:0;animation:boot-hint .3s ease 4s forwards}
+    html:not([data-theme="light"]) body{background:#0a0a0a}
+    html[data-theme="light"] .boot-splash__logo{color:#111}
+    @keyframes boot-spin{to{transform:rotate(360deg)}}
+    @keyframes boot-hint{to{opacity:1}}
+    @media (prefers-reduced-motion:reduce){.boot-splash__spinner{animation-duration:2s}}
+  </style>
 </head>
 <body>
   <a href="#main-content" class="skip-link">Skip to main content</a>
   <div id="header-container"></div>
-  <main id="app" role="main" aria-label="Main content"></main>
+  <main id="app" role="main" aria-label="Main content">
+    <div class="boot-splash" role="status" aria-live="polite">
+      <div class="boot-splash__logo">Sneaky DZ</div>
+      <div class="boot-splash__spinner" aria-hidden="true"></div>
+      <div class="boot-splash__hint">Waking up the store… this can take a few seconds on the first visit.</div>
+    </div>
+    <noscript>Sneaky DZ needs JavaScript enabled.</noscript>
+  </main>
   <div id="footer-container"></div>
   <div id="toast-container" aria-live="polite" aria-atomic="true"></div>
   <div id="modal-container" aria-hidden="true"></div>
