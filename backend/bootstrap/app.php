@@ -11,7 +11,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        //
+        // Set only behind a proxy: without it, every visitor would share the proxy's rate limit.
+        if ($proxies = env('TRUSTED_PROXIES')) {
+            $middleware->trustProxies(at: array_map('trim', explode(',', $proxies)));
+        }
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //
