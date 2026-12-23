@@ -70,6 +70,12 @@ Sneaky-Dz/ (المجلد الرئيسي)
 
 ## 🚀 خطوات التشغيل والإعداد المحلي
 
+### الأسرع: Docker
+```bash
+docker compose up --build
+```
+ثم افتح `http://localhost:8080`. يشغّل هذا الأمر المتجر وواجهة Laravel وقاعدة PostgreSQL مع منتجات تجريبية. طريقة النشر على Render موجودة في [README.md](README.md).
+
 ### المتطلبات: Node.js 20+ و PHP 8.3.36+ أو 8.4.27+ و Composer و PostgreSQL
 
 1.  **شغّل الواجهة البرمجية** (بعد إنشاء قاعدة بيانات فارغة باسم `sneaky_dz`):
