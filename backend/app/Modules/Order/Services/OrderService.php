@@ -3,32 +3,45 @@
 namespace App\Modules\Order\Services;
 
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use App\Modules\Order\DTOs\StoreOrderDTO;
 use App\Modules\Order\Enums\OrderStatus;
 use App\Modules\Order\Models\Order;
 use App\Modules\Order\Repositories\Contracts\OrderRepositoryInterface;
 use App\Modules\Order\Services\Contracts\OrderServiceInterface;
+use App\Modules\Product\Contracts\ProductCatalogInterface;
 
 class OrderService implements OrderServiceInterface
 {
     public function __construct(
-        protected OrderRepositoryInterface $orderRepository
+        protected OrderRepositoryInterface $orderRepository,
+        protected ProductCatalogInterface $catalog,
     ) {}
 
     public function placeGuestOrder(StoreOrderDTO $dto): Order
     {
-        $itemsData = [];
-        $totalAmount = 0.0;
+        // Names and prices come from the catalog, never from the client.
+        $products = $this->catalog->pricesFor(array_column($dto->items, 'product_id'));
 
-        foreach ($dto->items as $item) {
-            $price = round((float) ($item['price'] ?? 0.0), 2);
-            $quantity = max(1, (int) ($item['quantity'] ?? 1));
-            $totalAmount = round($totalAmount + ($price * $quantity), 2);
+        $itemsData = [];
+        $subtotal = 0;
+
+        foreach ($dto->items as $index => $item) {
+            $product = $products[(int) $item['product_id']] ?? null;
+
+            if ($product === null) {
+                throw ValidationException::withMessages([
+                    "items.{$index}.product_id" => 'This product is no longer available.',
+                ]);
+            }
+
+            $quantity = (int) $item['quantity'];
+            $subtotal += $product->price * $quantity;
 
             $itemsData[] = [
-                'product_id' => (int) $item['product_id'],
-                'product_name' => (string) ($item['product_name'] ?? ('Product #' . $item['product_id'])),
-                'price' => $price,
+                'product_id' => $product->id,
+                'product_name' => $product->name,
+                'price' => $product->price,
                 'quantity' => $quantity,
                 'size' => isset($item['size']) ? (string) $item['size'] : null,
                 'color' => isset($item['color']) ? (string) $item['color'] : null,
@@ -46,7 +59,7 @@ class OrderService implements OrderServiceInterface
             'shipping_city' => $dto->shippingCity,
             'shipping_zip' => $dto->shippingZip,
             'payment_method' => $dto->paymentMethod,
-            'total_amount' => $totalAmount,
+            ...OrderPricing::totals($subtotal),
             'status' => OrderStatus::PENDING,
         ];
 

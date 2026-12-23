@@ -27,13 +27,11 @@ class StoreOrderRequest extends FormRequest
             'city' => ['required', 'string', 'max:255'],
             'postal_code' => ['required', 'string', 'max:20'],
             'payment_method' => ['sometimes', 'nullable', 'string', Rule::in(['cod', 'edahabia_demo', 'cash_on_delivery'])],
-            'items' => ['required', 'array', 'min:1'],
+            'items' => ['required', 'array', 'min:1', 'max:50'],
             'items.*.product_id' => ['required', 'integer'],
-            'items.*.product_name' => ['sometimes', 'nullable', 'string', 'max:255'],
-            'items.*.quantity' => ['required', 'integer', 'min:1'],
+            'items.*.quantity' => ['required', 'integer', 'min:1', 'max:99'],
             'items.*.size' => ['required', 'string', 'max:50'],
             'items.*.color' => ['sometimes', 'nullable', 'string', 'max:50'],
-            'items.*.price' => ['required', 'numeric', 'min:0'],
         ];
     }
 

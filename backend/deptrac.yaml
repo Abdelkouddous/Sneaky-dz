@@ -1,6 +1,7 @@
 deptrac:
   paths:
     - ./app/Modules
+  # Each class belongs to one layer: a module's contracts are split from its internals.
   layers:
     - name: OrderContracts
       collectors:
@@ -8,19 +9,38 @@ deptrac:
           value: app/Modules/Order/(Services/Contracts|Repositories/Contracts|DTOs)/.*
     - name: OrderModule
       collectors:
-        - type: directory
-          value: app/Modules/Order/.*
+        - type: bool
+          must:
+            - type: directory
+              value: app/Modules/Order/.*
+          must_not:
+            - type: layer
+              value: OrderContracts
     - name: IdentityModule
       collectors:
         - type: directory
           value: app/Modules/Identity/.*
-    - name: ProductModule
+    - name: ProductContracts
       collectors:
         - type: directory
-          value: app/Modules/Product/.*
+          value: app/Modules/Product/(Contracts|DTOs)/.*
+    - name: ProductModule
+      collectors:
+        - type: bool
+          must:
+            - type: directory
+              value: app/Modules/Product/.*
+          must_not:
+            - type: layer
+              value: ProductContracts
   ruleset:
+    OrderContracts:
+      - OrderModule
     OrderModule:
       - OrderContracts
+      - ProductContracts
     IdentityModule:
       - OrderContracts
-    ProductModule: []
+    ProductContracts: []
+    ProductModule:
+      - ProductContracts
