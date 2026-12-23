@@ -20,7 +20,11 @@ class OrderResource extends JsonResource
             'order_token' => $this->order_token,
             'status' => $this->status instanceof \BackedEnum ? $this->status->value : (string) $this->status,
             'payment_method' => $this->payment_method,
-            'total' => (float) $this->total_amount,
+            // Amounts are whole centimes, like product prices.
+            'subtotal' => (int) $this->subtotal,
+            'shipping_fee' => (int) $this->shipping_fee,
+            'tax' => (int) $this->tax_amount,
+            'total' => (int) $this->total_amount,
             'customer' => [
                 'first_name' => $this->customer_first_name,
                 'last_name' => $this->customer_last_name,
@@ -50,7 +54,7 @@ class OrderResource extends JsonResource
             $items[] = [
                 'product_id' => $isArr ? (int) $item['product_id'] : (int) $item->product_id,
                 'product_name' => $isArr ? (string) $item['product_name'] : (string) $item->product_name,
-                'price' => (float) ($isArr ? $item['price'] : $item->price),
+                'price' => (int) ($isArr ? $item['price'] : $item->price),
                 'quantity' => (int) ($isArr ? $item['quantity'] : $item->quantity),
                 'size' => $isArr ? ($item['size'] ?? null) : $item->size,
                 'color' => $isArr ? ($item['color'] ?? null) : $item->color,

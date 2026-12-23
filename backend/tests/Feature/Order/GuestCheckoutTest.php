@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Order;
 
+use App\Modules\Product\Models\Product;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use Tests\TestCase;
@@ -65,14 +66,18 @@ class GuestCheckoutTest extends TestCase
             'customer_first_name' => $payload['first_name'],
             'customer_last_name' => $payload['last_name'],
             'shipping_city' => $payload['city'],
-            'total_amount' => 28000.00,
+            'subtotal' => 2800000,
+            'shipping_fee' => 0,
+            'tax_amount' => 532000,
+            'total_amount' => 3332000,
         ]);
 
         $this->assertDatabaseHas('order_items', [
-            'product_id' => 101,
+            'product_id' => $payload['items'][0]['product_id'],
+            'product_name' => 'Air Jordan 1 High OG',
             'quantity' => 1,
             'size' => '43',
-            'price' => 28000.00,
+            'price' => 2800000,
         ]);
     }
 
@@ -155,7 +160,7 @@ class GuestCheckoutTest extends TestCase
         $retrieveResponse->assertJsonPath('data.order_number', $orderNumber);
         $retrieveResponse->assertJsonPath('data.customer.email', 'amine@sneakydz.com');
         $retrieveResponse->assertJsonPath('data.customer.first_name', 'Amine');
-        $retrieveResponse->assertJsonPath('data.total', 28000.00);
+        $retrieveResponse->assertJsonPath('data.total', 3332000);
 
         // 3. Retrieve non-existent token returns 404 Not Found
         $nonExistentToken = (string) Str::uuid();
@@ -207,6 +212,88 @@ class GuestCheckoutTest extends TestCase
     }
 
     /**
+     * 7. A price or name sent by the client is ignored: the catalog decides.
+     */
+    public function test_client_price_and_name_are_ignored(): void
+    {
+        $payload = $this->validOrderPayload();
+        $payload['items'][0]['price'] = 1;
+        $payload['items'][0]['product_name'] = 'Free sneakers';
+
+        $response = $this->postJson('/api/v1/orders', $payload);
+
+        $response->assertStatus(201);
+        $response->assertJsonPath('data.items.0.price', 2800000);
+        $response->assertJsonPath('data.items.0.product_name', 'Air Jordan 1 High OG');
+        $response->assertJsonPath('data.total', 3332000);
+    }
+
+    /**
+     * 8. The total is items + delivery + 19% TVA; delivery is free only above 25,000 DA.
+     */
+    public function test_total_includes_delivery_and_tva(): void
+    {
+        foreach ([[1250000, 2, 100000, 475000, 3075000], [2500001, 1, 0, 475000, 2975001]] as [$price, $quantity, $shipping, $tax, $total]) {
+            $payload = $this->validOrderPayload();
+            $payload['items'][0]['product_id'] = $this->product($price)->id;
+            $payload['items'][0]['quantity'] = $quantity;
+
+            $response = $this->postJson('/api/v1/orders', $payload);
+
+            $response->assertStatus(201);
+            $response->assertJsonPath('data.subtotal', $price * $quantity);
+            $response->assertJsonPath('data.shipping_fee', $shipping);
+            $response->assertJsonPath('data.tax', $tax);
+            $response->assertJsonPath('data.total', $total);
+        }
+    }
+
+    /**
+     * 9. An unknown product rejects the whole order and stores nothing.
+     */
+    public function test_unknown_product_is_rejected(): void
+    {
+        $payload = $this->validOrderPayload();
+        $payload['items'][] = ['product_id' => 999999, 'quantity' => 1, 'size' => '42'];
+
+        $this->postJson('/api/v1/orders', $payload)
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['items.1.product_id']);
+
+        $this->assertDatabaseCount('orders', 0);
+        $this->assertDatabaseCount('order_items', 0);
+    }
+
+    /**
+     * 10. Orders above 1,000,000 DA fit in the database.
+     */
+    public function test_large_order_is_stored(): void
+    {
+        $payload = $this->validOrderPayload();
+        $payload['items'][0]['quantity'] = 99;
+
+        $this->postJson('/api/v1/orders', $payload)
+            ->assertStatus(201)
+            ->assertJsonPath('data.total', 329868000);
+    }
+
+    protected function product(int $price = 2800000): Product
+    {
+        return Product::create([
+            'name' => 'Air Jordan 1 High OG',
+            'brand' => 'Jordan',
+            'price' => $price,
+            'category' => 'basketball',
+            'gender' => 'men',
+            'image' => 'assets/test.jpg',
+            'colors' => ['#FF0000'],
+            'sizes' => [43],
+            'stock' => ['43' => 12],
+            'description' => 'Test product',
+        ]);
+    }
+
+    /**
      * Default valid order payload for testing.
      *
      * @return array<string, mixed>
@@ -224,12 +311,10 @@ class GuestCheckoutTest extends TestCase
             'payment_method' => 'cod',
             'items' => [
                 [
-                    'product_id' => 101,
-                    'product_name' => 'Air Jordan 1 High OG',
+                    'product_id' => $this->product()->id,
                     'quantity' => 1,
                     'size' => '43',
                     'color' => 'Chicago',
-                    'price' => 28000.00,
                 ],
             ],
         ];

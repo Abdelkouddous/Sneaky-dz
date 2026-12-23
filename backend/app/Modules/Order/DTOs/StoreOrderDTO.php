@@ -7,8 +7,6 @@ readonly class StoreOrderDTO
     /**
      * @param array<int, array{
      *     product_id: int,
-     *     product_name?: string,
-     *     price: float,
      *     quantity: int,
      *     size?: string|null,
      *     color?: string|null

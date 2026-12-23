@@ -1,3 +1,4 @@
+import { wilayas } from '../data/wilayas.js';
 import { store } from '../core/store.js';
 import { formatCurrency } from '../utils/helpers.js';
 import { validateInput, validators } from '../utils/validators.js';
@@ -76,26 +77,7 @@ export class CheckoutPage {
                   <label class="form-label">Wilaya</label>
                   <select class="form-input" name="city" required>
                     <option value="" disabled selected>Select your wilaya</option>
-                    <option value="16 - Alger">16 - Alger</option>
-                    <option value="31 - Oran">31 - Oran</option>
-                    <option value="25 - Constantine">25 - Constantine</option>
-                    <option value="23 - Annaba">23 - Annaba</option>
-                    <option value="09 - Blida">09 - Blida</option>
-                    <option value="19 - Setif">19 - Setif</option>
-                    <option value="15 - Tizi Ouzou">15 - Tizi Ouzou</option>
-                    <option value="06 - Bejaia">06 - Bejaia</option>
-                    <option value="13 - Tlemcen">13 - Tlemcen</option>
-                    <option value="05 - Batna">05 - Batna</option>
-                    <option value="35 - Boumerdes">35 - Boumerdes</option>
-                    <option value="42 - Tipaza">42 - Tipaza</option>
-                    <option value="07 - Biskra">07 - Biskra</option>
-                    <option value="30 - Ouargla">30 - Ouargla</option>
-                    <option value="21 - Skikda">21 - Skikda</option>
-                    <option value="10 - Bouira">10 - Bouira</option>
-                    <option value="02 - Chlef">02 - Chlef</option>
-                    <option value="17 - Djelfa">17 - Djelfa</option>
-                    <option value="22 - Sidi Bel Abbes">22 - Sidi Bel Abbes</option>
-                    <option value="27 - Mostaganem">27 - Mostaganem</option>
+                    ${wilayas.map(w => `<option value="${w.code} - ${w.name}">${w.code} - ${w.name}</option>`).join('')}
                   </select>
                   <div class="form-error">Required</div>
                 </div>
@@ -209,6 +191,7 @@ export class CheckoutPage {
               <h2 class="u-mb-4">Order Confirmed!</h2>
               <p class="u-color-secondary u-mb-4">Thank you for your purchase. Your order number is <strong id="order-number" class="u-color-text"></strong>. We'll email you an order confirmation with details and tracking info.</p>
               <p id="order-token-wrap" class="u-color-secondary u-mb-8 u-hidden">Order Reference Token: <code id="order-token" class="u-color-text u-font-bold"></code></p>
+              <p class="u-color-secondary u-mb-8">Order total: <strong id="order-total" class="u-color-text"></strong></p>
               <a href="#/dashboard" class="btn btn--primary">View Order Status</a>
             </div>
           </div>
@@ -383,11 +366,9 @@ export class CheckoutPage {
         payment_method: this.formData.payment.paymentType || 'cod',
         items: cart.map(item => ({
           product_id: Number(item.product.id),
-          product_name: item.product.name,
           quantity: item.quantity,
           size: String(item.size),
-          color: item.color || null,
-          price: Number(item.product.price)
+          color: item.color || null
         }))
       };
 
@@ -431,6 +412,7 @@ export class CheckoutPage {
         document.getElementById('checkout-summary-wrap').classList.add('u-hidden');
         document.getElementById('success-section').classList.remove('u-hidden');
         document.getElementById('order-number').textContent = orderData.order_number;
+        document.getElementById('order-total').textContent = formatCurrency(orderData.total);
 
         const tokenWrap = document.getElementById('order-token-wrap');
         const tokenEl = document.getElementById('order-token');
