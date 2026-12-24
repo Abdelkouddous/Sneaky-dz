@@ -11,6 +11,16 @@ class ProductApiTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_stock_is_keyed_by_size(): void
+    {
+        $this->seed(ProductSeeder::class);
+        $id = Product::where('name', 'Air Max Pulse Roam')->value('id');
+        $stock = ['40' => 5, '41' => 0, '42' => 12, '43' => 8, '44' => 2, '45' => 0];
+
+        $this->getJson("/api/v1/products/{$id}")->assertJsonPath('data.stock', $stock);
+        $this->getJson('/api/v1/products')->assertJsonPath('data.0.stock', $stock);
+    }
+
     public function test_can_list_all_products(): void
     {
         $this->seed(ProductSeeder::class);

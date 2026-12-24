@@ -81,6 +81,12 @@ Not built yet: stock reservation, an admin panel and real online payment.
 
 ## 🚀 Setup & Local Execution
 
+### Quickest: Docker
+```bash
+docker compose up --build
+```
+Open `http://localhost:8080`. This starts the store, the Laravel API and PostgreSQL with sample products. The steps below are for working on the code.
+
 ### Prerequisites: Node.js 20+, PHP 8.3.36+ or 8.4.27+, Composer, PostgreSQL
 
 1.  **Start the API** (create an empty `sneaky_dz` database first):
@@ -112,3 +118,16 @@ Not built yet: stock reservation, an admin panel and real online payment.
     ```
 
 Without the API, the store still shows its built-in catalog, but orders can't be placed.
+
+---
+
+## ☁️ Deploy to Render
+
+One Docker service runs both the store and the API ([render.yaml](render.yaml)).
+
+1.  **Get a PostgreSQL database** and copy its connection URL. Render's free database works, but it is limited to one per workspace and expires after 30 days, so a separate provider suits a long-running demo better.
+2.  In Render, choose **New → Blueprint**, pick this repository, and paste the URL into `DB_URL`.
+3.  Wait for the first deploy. It creates the tables and adds the sample products.
+4.  Open the site and place a test order.
+
+On the free plan the service sleeps when idle, so the next visitor waits while it starts. Online payment stays a demo: no card is ever charged.

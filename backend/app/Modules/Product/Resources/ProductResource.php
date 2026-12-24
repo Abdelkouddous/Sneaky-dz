@@ -29,7 +29,8 @@ class ProductResource extends JsonResource
             'isSale' => (bool) $this->is_sale,
             'colors' => $this->colors ?? [],
             'sizes' => $this->sizes ?? [],
-            'stock' => $this->stock ?? [],
+            // An object, because Laravel renumbers arrays with numeric keys and the sizes would be lost.
+            'stock' => (object) ($this->stock ?? []),
             'description' => $this->description,
         ];
     }

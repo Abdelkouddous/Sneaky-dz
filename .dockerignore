@@ -1,0 +1,17 @@
+**/node_modules
+**/vendor
+**/dist
+**/.env
+**/.env.*
+.git
+.github
+.vscode
+.agents
+.antigravity
+docs
+*.md
+backend/tests
+backend/bootstrap/cache/*.php
+backend/storage/logs/*.log
+backend/storage/framework/cache/data/*
+backend/storage/framework/views/*.php

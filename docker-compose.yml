@@ -1,0 +1,32 @@
+# The whole shop on your machine: docker compose up --build  →  http://localhost:8080
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: sneaky_dz
+      POSTGRES_USER: sneaky
+      POSTGRES_PASSWORD: local-only
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sneaky -d sneaky_dz"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  web:
+    build: .
+    image: sneaky-dz:local
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      # Local demo key only. Render generates its own.
+      APP_KEY: "base64:bG9jYWwtZGVtby1rZXktZG8tbm90LXVzZS1saXZlISE="
+      APP_URL: "http://localhost:${HOST_PORT:-8080}"
+      DB_URL: "postgresql://sneaky:local-only@db:5432/sneaky_dz"
+    ports:
+      - "${HOST_PORT:-8080}:8080"
+
+volumes:
+  db-data:
